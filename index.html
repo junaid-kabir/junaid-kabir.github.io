@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junaid Kabir</title>
+<meta name="description" content="Junaid Kabir. Business and data. MSc Business Administration and Data Science at Copenhagen Business School.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: narrow single column, left aligned, sections divided by thin rules with mono labels */
+  --bg:#f6f5f1; --ink:#15171c; --muted:#5b616e; --line:#dcd9d1; --accent:#0b6e4f; --card:#ffffff;
+  --display:'Newsreader',Georgia,serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#111316;--ink:#ecedef;--muted:#9aa1ad;--line:#2a2e35;--accent:#4fd1a5;--card:#181b20;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.6;font-size:17px}
+.wrap{max-width:760px;margin:0 auto;padding:0 22px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;font-size:15px}
+nav .mark{font-family:var(--mono);font-weight:500;color:var(--ink);text-decoration:none}
+nav ul{list-style:none;display:flex;gap:18px;margin:0;padding:0}
+nav ul a{color:var(--muted);text-decoration:none}
+nav ul a:hover{color:var(--ink)}
+header{padding:56px 0 40px}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.lede{font-family:var(--display);font-size:clamp(21px,3vw,26px);line-height:1.35;color:var(--ink);margin:0 0 18px;max-width:28ch;text-wrap:balance}
+.meta{color:var(--muted);margin:0}
+section{border-top:1px solid var(--line);padding:34px 0}
+.label{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+p{margin:0 0 14px;max-width:62ch}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.timeline li{display:grid;grid-template-columns:120px 1fr;gap:16px}
+.when{font-family:var(--mono);font-size:14px;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums}
+.what b{font-weight:600}
+.what span{display:block;color:var(--muted);font-size:15px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted)}
+.contact{display:flex;flex-wrap:wrap;gap:12px}
+.contact a{border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none;color:var(--ink);background:var(--card)}
+.contact a:hover{border-color:var(--accent)}
+footer{color:var(--muted);font-size:14px;padding:30px 0 60px;border-top:1px solid var(--line)}
+@media (max-width:520px){.timeline li{grid-template-columns:1fr;gap:2px}nav ul{gap:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Main">
+  <a class="mark" href="#top">junaid kabir</a>
+  <ul><li><a href="#about">About</a></li><li><a href="#work">Work</a></li><li><a href="#contact">Contact</a></li></ul>
+</nav>
+
+<header id="top">
+  <h1>Junaid Kabir</h1>
+  <p class="lede">I turn data into decisions people can act on.</p>
+  <p class="meta">Business and data · Copenhagen</p>
+</header>
+
+<section id="about">
+  <h2 class="label">About</h2>
+  <p>I spent five years at Banglalink, a telecom operator in Bangladesh, working across strategy, enterprise business and customer experience. Most of that time went into finding out what customers actually needed and turning it into changes the business could make.</p>
+  <p>Now I'm doing an MSc in Business Administration and Data Science at Copenhagen Business School, building the technical side to match.</p>
+</section>
+
+<section id="experience">
+  <h2 class="label">Experience</h2>
+  <ol class="timeline">
+    <li><div class="when">2026 →</div><div class="what"><b>MSc Business Administration and Data Science</b><span>Copenhagen Business School</span></div></li>
+    <li><div class="when">2026 →</div><div class="what"><b>Community Growth Lead</b><span>FindSpot, a student app at CBS</span></div></li>
+    <li><div class="when">2026 →</div><div class="what"><b>Partnerships Lead</b><span>CBS IT Union</span></div></li>
+    <li><div class="when">2019 – 2024</div><div class="what"><b>Strategy, Enterprise Business and Customer Experience roles</b><span>Banglalink, a telecom operator in Bangladesh</span></div></li>
+  </ol>
+</section>
+
+<section id="work">
+  <h2 class="label">Work</h2>
+  <div class="empty">Projects land here as they ship.</div>
+</section>
+
+<section id="contact">
+  <h2 class="label">Contact</h2>
+  <div class="contact">
+    <a href="mailto:ahmedjunaidkabir@gmail.com">ahmedjunaidkabir@gmail.com</a>
+    <a href="https://github.com/junaid-kabir">GitHub</a>
+  </div>
+</section>
+
+<footer>© Junaid Kabir</footer>
+</div>
+</body>
+</html>

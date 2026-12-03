@@ -1,2 +1,3 @@
-# junaid-kabir.github.io
-Portfolio of Junaid Kabir, MSc Business Administration and Data Science at CBS
+# Junaid Kabir
+
+Personal portfolio, live at https://junaid-kabir.github.io
