@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candidate Screening Board · Junaid Kabir</title>
+<meta name="description" content="Upload a job post and CVs, get a ranked shortlist with summaries and interview questions for hiring managers and recruiters.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+:root{--brand:#0b6e4f;--ink2:#141414;--on-brand:#ffffff;--bg:#f5f6f8;--card:#fff;--ink:#141414;--muted:#5e6573;--line:#dfe2e8;--soft:#f0f2f5;--good:#1a7f4b;--mid:#b26a00;--bad:#b3261e;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;transition:background .4s}
+header h1{margin:0;font-size:19px;font-weight:650}
+header .sub{opacity:.85;font-size:13px}
+header .who{font-size:13px;background:var(--soft);padding:4px 10px;border-radius:999px}
+main{max-width:1180px;margin:0 auto;padding:22px 22px 60px}
+/* wizard */
+.wiz{max-width:760px;margin:10px auto 0}
+.prog{display:flex;gap:6px;margin:0 0 26px}
+.prog span{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .3s}
+.prog span.on{background:var(--brand)}
+.page{display:none;animation:in .25s ease}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sh{font-size:17px;margin:30px 0 10px}
+.wiz.wide{max-width:1180px}
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.half h2{font-size:22px}
+.half .lead{margin-bottom:14px}
+.half textarea{min-height:110px}
+.bar{margin-top:8px}
+.items .empty{background:none;padding:0}
+.rf{background:var(--soft);border:1px solid var(--line);color:var(--ink);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;cursor:pointer}
+.rf:hover{background:#e6e9ee}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.half .dz{padding:14px}
+.choice{position:relative}
+.choice .tick{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;background:#1a7f4b;color:#fff;display:none;place-items:center}
+.choice .tick svg{width:15px;height:15px;stroke-width:3}
+.choice[aria-pressed=true]{border-color:#1a7f4b!important;box-shadow:0 0 0 1px #1a7f4b inset;background:#f2faf5}
+.choice[aria-pressed=true] .tick{display:grid}
+.choice[aria-pressed=true] .ic{background:#dff1e6;color:#1a7f4b}
+.blk.c1{--k:#2563eb;--kt:#eaf1ff}.blk.c2{--k:#7c3aed;--kt:#f2ecff}.blk.c3{--k:#0d9488;--kt:#e6f6f4}
+.blk.c1,.blk.c2,.blk.c3{border-left:4px solid var(--k)}
+.blk .num{width:22px;height:22px;border-radius:50%;background:var(--k);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.blk.c1 .hd .ic,.blk.c2 .hd .ic,.blk.c3 .hd .ic{background:var(--kt);color:var(--k)}
+.blk.c1 .btn,.blk.c3 .btn,.blk.c2 .dz .plus{background:var(--k);color:#fff}
+.blk.c2 .dz:hover,.blk.c2 .dz.over{border-color:var(--k);background:var(--kt)}
+.pre{margin:0;font-size:13px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px}
+.cand{padding:0;cursor:default;gap:0}
+.cand .top{padding:12px 16px;cursor:pointer;align-items:center}
+.cand .top:focus-visible{outline:2px solid var(--brand);outline-offset:-2px;border-radius:12px}
+.cand .chev{width:16px;height:16px;color:var(--muted);transition:transform .15s;margin-right:4px}
+.cand.open .chev{transform:rotate(90deg)}
+.cand .who2{min-width:0}
+.grid .cand.open{grid-column:1/-1}
+.cand .body{padding:0 16px 16px 40px;border-top:1px solid var(--line)}
+.cand .body h5{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.cand .body p{font-size:14px}
+.rd{width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block;flex:none}
+.gd{width:9px;height:9px;border-radius:50%;background:var(--good);display:inline-block;flex:none}
+.more{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+details.sec{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+details.sec summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-weight:600;font-size:14px}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:"+";margin-left:8px;color:var(--muted);font-weight:400}
+details.sec[open] summary::after{content:"−"}
+details.sec .sc{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--muted)}
+details.sec .sb{padding:0 12px 12px;background:#fff;border-radius:0 0 10px 10px}
+tr.r-strong td:first-child{border-left:3px solid var(--good)}tr.r-partial td:first-child{border-left:3px solid var(--mid)}tr.r-missing td:first-child{border-left:3px solid var(--bad)}
+tr.r-missing{background:#fff5f4}
+.cv-bad{color:var(--bad);font-weight:600}.cv-ok{color:var(--good)}
+ul.ok li::marker{color:var(--good)}ul.no li::marker{color:var(--bad)}
+ul.ok,ul.no{margin:8px 0 0;padding-left:18px;font-size:13.5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
+header{justify-content:center!important;position:relative;padding:26px 80px!important}
+header h1#hTitle{font-size:clamp(26px,3.2vw,40px);text-align:center;line-height:1.2;letter-spacing:-.01em}
+header .hdr-r{position:absolute;right:28px;top:50%;transform:translateY(-50%)}
+.stepl{font-size:12.5px;font-weight:600;color:var(--brand);letter-spacing:.03em;margin:0 0 6px}
+header{border-bottom:3px solid var(--brand)!important}
+/* compact page 2 */
+.wiz.wide .prog{margin-bottom:14px}
+.halves{gap:18px}
+.page .half h2{font-size:18px;margin:0 0 2px}
+.page .half .lead{font-size:13px;margin:0 0 8px}
+.half .trio{gap:8px}
+.half .blk{padding:9px 12px;border-radius:12px}
+.half .blk .hd{margin-bottom:6px;font-size:13px}
+.half .blk .hd .ic{width:24px;height:24px;border-radius:7px}
+.half .blk .hd .ic svg{width:14px;height:14px}
+.half .blk textarea{min-height:56px;height:56px;padding:7px 10px;font-size:13.5px}
+.half .bar{margin-top:6px}
+.half .dz{flex-direction:row;gap:10px;padding:8px 12px;justify-content:flex-start;text-align:left}
+.half .dz .plus{width:28px;height:28px}
+.half .dz .plus svg{width:15px;height:15px}
+.half .dz b{font-size:13.5px}
+.half .dz span:last-child{font-size:12.5px}
+.half .field{padding:7px 10px;font-size:13.5px}
+.half .btn.sm{padding:6px 11px;font-size:13px}
+.half .msg{margin-top:3px;font-size:12px;min-height:0}
+.half .items{margin-top:2px;max-height:58px;overflow:auto;gap:6px}
+.half .items li{padding:3px 5px 3px 9px;font-size:12.5px}
+.wiz.wide .nav{margin-top:12px}
+.noai{padding:6px 12px;font-size:12.5px;margin-bottom:10px}
+main{padding-top:14px}
+@media (max-width:900px){.halves{grid-template-columns:1fr}}
+.page h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.page .lead{color:var(--muted);margin:0 0 22px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choice{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:22px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.choice:hover,.choice:focus-visible{border-color:var(--brand);box-shadow:0 6px 18px rgba(0,0,0,.07);transform:translateY(-1px);outline:none}
+.choice .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.choice .ic svg{width:24px;height:24px}
+.choice b{font-size:17px}
+.choice .aka{font-size:12.5px;color:var(--muted)}
+.choice .line{font-size:14px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--brand);color:var(--on-brand);border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.sm{padding:7px 12px;font-size:13.5px}
+.link{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+/* company search */
+.search{position:relative}
+.search .box{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
+.search .box:focus-within{border-color:var(--brand)}
+.search input{flex:1;border:0;outline:0;font:inherit;font-size:17px;padding:15px 0;background:transparent;color:var(--ink)}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.1);list-style:none;margin:0;padding:6px;z-index:5;max-height:360px;overflow:auto}
+.sug li{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;cursor:pointer}
+.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
+.logo{width:36px;height:36px;border-radius:8px;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;overflow:hidden;background:#888}
+.logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.sug .t b{display:block;font-size:15px}
+.sug .t span{font-size:12.5px;color:var(--muted)}
+.sug .dot{width:14px;height:14px;border-radius:50%;margin-left:auto;border:1px solid rgba(0,0,0,.1)}
+.picked{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+.picked .t{flex:1}.picked .t b{display:block}.picked .t span{font-size:13px;color:var(--muted)}
+.field{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+/* input trio */
+.trio{display:grid;gap:12px}
+.blk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.blk .hd{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:10px}
+.blk .hd .ic{width:30px;height:30px;border-radius:8px;background:var(--soft);display:grid;place-items:center}
+.blk .hd .ic svg{width:16px;height:16px}
+.blk .hd .opt{margin-left:auto;font-weight:400;color:var(--muted);font-size:12.5px}
+.blk textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical;background:var(--bg);color:var(--ink)}
+.dz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted);text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dz:hover,.dz.over{border-color:var(--brand);background:var(--soft)}
+.dz .plus{width:40px;height:40px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center}
+.dz .plus svg{width:20px;height:20px}
+.dz b{color:var(--ink);font-size:14px}
+.urlrow{display:flex;gap:8px}
+.urlrow input{flex:1}
+.items{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.items li{display:inline-flex;align-items:center;gap:7px;background:var(--soft);border-radius:999px;padding:5px 6px 5px 11px;font-size:13px;max-width:100%}
+.items li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.items li.bad{background:#fbe5e3;color:var(--bad)}
+.items li.busy{opacity:.6}
+.items button{background:none;border:0;cursor:pointer;color:inherit;display:grid;place-items:center;padding:2px;border-radius:50%}
+.items button:hover{background:rgba(0,0,0,.08)}
+.items svg{width:14px;height:14px}
+.msg{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:1em}
+.msg.bad{color:var(--bad)}
+/* results */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.toolbar input,.toolbar select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.toolbar input{max-width:200px;width:100%}
+.toolbar{gap:8px}
+.toolbar select,.toolbar .btn.sm,.seg button{font-size:13px}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cand{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
+.cand:hover,.cand:focus-visible{border-color:var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.06);outline:none}
+.cand .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cand h4{margin:0;font-size:15px}
+.cand .title{color:var(--muted);font-size:12.5px}
+.score{font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.s-good{background:#e3f4ea;color:var(--good)}.s-mid{background:#fdf0dc;color:var(--mid)}.s-bad{background:#fbe5e3;color:var(--bad)}
+.cand p{margin:0;font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted)}
+.star{background:none;border:0;font-size:18px;cursor:pointer;color:#c5c9d2;line-height:1;padding:0}
+.star.on{color:#e0a100}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{font-size:13px;color:var(--muted)}
+.pending{opacity:.7}
+.skel{height:10px;background:#eceef2;border-radius:6px;margin:4px 0}
+.err{color:var(--bad);font-size:13px}
+.hint{color:var(--muted);font-size:13px}
+dialog{background:#fff;color:var(--ink);border:0;border-radius:16px;padding:0;max-width:820px;width:calc(100% - 32px);max-height:88vh}
+dialog::backdrop{background:rgba(15,18,25,.45)}
+.dlg-h{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:16px 20px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;position:sticky;top:0}
+.dlg-h h3{margin:0;font-size:18px}
+.dlg-h .x{background:none;border:0;color:inherit;font-size:22px;cursor:pointer}
+.dlg-b{padding:18px 20px 22px;overflow:auto}
+.dlg-b h5{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.m{font-weight:600;font-size:12px;white-space:nowrap}
+.m.strong{color:var(--good)}.m.partial{color:var(--mid)}.m.missing{color:var(--bad)}
+ol.q{margin:0;padding-left:20px}
+ol.q li{margin-bottom:8px}
+ol.q small{display:block;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two ul{margin:0;padding-left:18px;font-size:13.5px}
+.note{font-size:12px;color:var(--muted);margin-top:16px}
+.hidden{display:none!important}
+.noai{background:#fff4e5;border:1px solid #f3d19e;color:#7a4b00;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:16px}
+@media (max-width:640px){.choices,.two{grid-template-columns:1fr}header{padding:14px 16px}main{padding:14px}.page h2{font-size:22px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+ <symbol id="i-badge" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0"/><path d="M15 10h3M15 14h3"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+ <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></symbol>
+</svg>
+<header>
+  <div><h1 id="hTitle">Hey, let's get ready for the interview with the candidates!</h1></div>
+  <div class="hdr-r"><div class="who hidden" id="hWho"></div><button class="rf" id="refresh" type="button" title="Refresh" aria-label="Refresh page"><svg class="i"><use href="#i-refresh"/></svg></button></div>
+</header>
+<main>
+<div class="noai hidden" id="noAi" style="display:none!important">Quick match mode: each CV is checked against the main points of the job post, right here in your browser. Nothing you add leaves your browser.</div>
+
+<div class="wiz" id="wiz">
+  <div class="stepl" id="stepl">Step 1 of 2</div><div class="prog" aria-hidden="true"><span class="on"></span><span></span></div>
+
+  <section class="page on" data-p="1" aria-labelledby="p1h">
+    <h2 id="p1h">Are you hiring for your own team, or for other teams as an HR recruiter?</h2>
+    <p class="lead">Your answer shapes how candidates are scored and which questions you get.</p>
+    <div class="choices">
+      <button class="choice" data-role="hm" type="button" aria-pressed="false">
+        <span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="ic"><svg class="i"><use href="#i-users"/></svg></span>
+        <b>For my own team</b>
+        <span class="line">I'll manage the person I hire.</span>
+        <span class="aka">Hiring manager, team lead, line manager, head of department</span>
+      </button>
+      <button class="choice" data-role="rm" type="button" aria-pressed="false">
+        <span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="ic"><svg class="i"><use href="#i-badge"/></svg></span>
+        <b>For other teams</b>
+        <span class="line">I recruit from HR for teams across the company.</span>
+        <span class="aka">Recruiter, Talent Acquisition, People team, HR</span>
+      </button>
+    </div>
+    <div class="nav"><span></span><button class="btn" id="n2" disabled type="button">Next<svg class="i"><use href="#i-right"/></svg></button></div>
+  </section>
+
+
+  <section class="page" data-p="2" aria-label="Job description and CVs">
+    <div class="halves">
+      <div class="half">
+        <p class="pre">Choose 1, 2 or 3 from below options to share the</p>
+        <h2>Job Description</h2>
+        <div class="trio">
+          <div class="blk c1"><div class="hd"><span class="num">1</span><span class="ic"><svg class="i"><use href="#i-paste"/></svg></span>Paste text</div>
+            <textarea id="jdText" placeholder="Paste the job post: title, team, responsibilities and requirements"></textarea></div>
+          <div class="blk c2"><div class="hd"><span class="num">2</span><span class="ic"><svg class="i"><use href="#i-upload"/></svg></span>Upload files<span class="opt">PDF, Word or text</span></div>
+            <label class="dz" id="jdDz"><input type="file" id="jdFiles" multiple accept=".pdf,.docx,.txt,.md" class="hidden"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span><span><b>Add job description files</b><br><span>Select one or more, or drop them here</span></span></label></div>
+          <div class="blk c3"><div class="hd"><span class="num">3</span><span class="ic"><svg class="i"><use href="#i-link"/></svg></span>Add a link<span class="opt">LinkedIn, Jobindex or career page</span></div>
+            <div class="urlrow"><input class="field" id="jdUrl" type="url" placeholder="https://www.linkedin.com/jobs/view/..."><button class="btn sm" id="jdUrlAdd" type="button"><svg class="i"><use href="#i-plus"/></svg>Add</button></div>
+            <div class="msg" id="jdUrlMsg"></div></div>
+          <div class="blk hidden" id="jdAdded"><div class="hd"><span class="ic"><svg class="i"><use href="#i-file"/></svg></span>Added<span class="opt" id="jdCount"></span></div><ul class="items" id="jdList"><li class="hint empty">No job description yet</li></ul></div>
+        </div>
+      </div>
+      <div class="half">
+        <p class="pre">Choose 1, 2 or 3 from below options to share the</p>
+        <h2>Candidate CV/Resume</h2>
+        <div class="trio">
+          <div class="blk c1"><div class="hd"><span class="num">1</span><span class="ic"><svg class="i"><use href="#i-paste"/></svg></span>Paste text</div>
+            <textarea id="cvText" placeholder="Paste one candidate's CV: name, experience, education and skills"></textarea></div>
+          <div class="blk c2"><div class="hd"><span class="num">2</span><span class="ic"><svg class="i"><use href="#i-upload"/></svg></span>Upload files<span class="opt">PDF, Word or text</span></div>
+            <label class="dz" id="cvDz"><input type="file" id="cvFiles" multiple accept=".pdf,.docx,.txt,.md" class="hidden"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span><span><b>Add CV files</b><br><span>Select many at once, or drop them here</span></span></label></div>
+          <div class="blk c3"><div class="hd"><span class="num">3</span><span class="ic"><svg class="i"><use href="#i-link"/></svg></span>Add a link<span class="opt">Public CV, PDF or portfolio</span></div>
+            <div class="urlrow"><input class="field" id="cvUrl" type="url" placeholder="https://example.com/candidate-cv.pdf"><button class="btn sm" id="cvUrlAdd" type="button"><svg class="i"><use href="#i-plus"/></svg>Add</button></div>
+            <div class="msg" id="cvUrlMsg"></div></div>
+          <div class="blk hidden" id="cvAdded"><div class="hd"><span class="ic"><svg class="i"><use href="#i-file"/></svg></span>Added<span class="opt" id="cvCount"></span></div><ul class="items" id="cvList"><li class="hint empty">No CVs yet</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav"><button class="link" data-back type="button"><svg class="i"><use href="#i-left"/></svg>Back</button>
+      <div class="row"><button class="btn ghost" id="demo" type="button">Use sample data to see how it looks</button><button class="btn" id="go" disabled type="button"><svg class="i"><use href="#i-spark"/></svg>Generate candidate summary &amp; questions to ask</button></div></div>
+  </section>
+</div>
+
+<section id="results" class="hidden">
+  <div class="toolbar">
+    <button class="link" id="editSetup" type="button"><svg class="i"><use href="#i-left"/></svg>Back</button>
+    <input type="text" id="q" placeholder="Search candidates">
+    <select id="sort"><option value="name">Name A to Z</option><option value="score">Best match first</option></select><div class="seg" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="grid" aria-pressed="false">Grid</button></div>
+    <select id="filt"><option value="all">All candidates</option><option value="short">Shortlisted</option><option value="good">Strong match (75+)</option></select>
+    <button class="btn ghost sm" id="expAll" type="button">Expand all</button>
+    <button class="btn ghost sm" id="copyShort" type="button">Copy shortlist</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+<p style="text-align:center;font-size:12.5px;color:var(--muted);margin:0 0 30px">Built by <a href="https://junaid-kabir.github.io/" style="color:var(--brand)">Junaid Kabir</a></p>
+</main>
+
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="dlg-h"><div><h3 id="dName"></h3><div id="dTitle" style="opacity:.85;font-size:13px"></div></div><button class="x" id="dClose" aria-label="Close">×</button></div>
+  <div class="dlg-b" id="dBody"></div>
+</dialog>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.addEventListener("click",e=>{if(e.target.closest("#refresh"))location.reload()});
+const X='<svg class="i"><use href="#i-x"/></svg>';
+let sample=null, cands=[], shortlist=new Set(), myRole="hm", page=1, aiOk=false;
+const role=()=>myRole;
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
+
+async function readFile(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith(".pdf")){
+    if(!window.pdfjsLib) throw new Error("PDF reader didn't load");
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+    let t="";for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();t+=c.items.map(x=>x.str).join(" ")+"\n";}
+    return t;
+  }
+  if(n.endsWith(".docx")){
+    if(!window.mammoth) throw new Error("Word reader didn't load");
+    return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+  }
+  return await f.text();
+}
+function htmlToText(h){const d=new DOMParser().parseFromString(h,"text/html");d.querySelectorAll("script,style,nav,footer,header,noscript,svg").forEach(x=>x.remove());return (d.body.innerText||d.body.textContent||"").replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").trim();}
+async function fetchText(url){
+  try{const r=await fetch(url);if(r.ok){const ct=r.headers.get("content-type")||"";
+      if(ct.includes("pdf")){const b=await r.blob();return await readFile(new File([b],"x.pdf"));}
+      const t=htmlToText(await r.text());if(t.length>300)return t;}}catch(e){}
+  try{const r=await fetch("https://r.jina.ai/"+url,{headers:{"Accept":"text/plain"}});if(r.ok){const t=(await r.text()).trim();if(t.length>300)return t;}}catch(e){}
+  return "";
+}
+
+/* wizard */
+function go(n){page=n;$("#stepl").textContent="Step "+n+" of 2";$("#wiz").classList.toggle("wide",n===2);document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",+p.dataset.p===n));
+  document.querySelectorAll(".prog span").forEach((s,i)=>s.classList.toggle("on",i<n));
+  window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>go(page-1)));
+let roleSet=false,warmed=false;
+function chk1(){$("#n2").disabled=!roleSet;}
+document.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click",()=>{myRole=b.dataset.role;roleSet=true;
+  document.querySelectorAll("[data-role]").forEach(x=>x.setAttribute("aria-pressed",x===b));chk1();
+  if(sample&&!warmed){warmed=true;sample.json('Reply only with JSON: {"ok":true}',{modelTier:"quick"}).then(()=>{aiOk=true;}).catch(e=>{console.warn("claude",e);});}
+  const w=$("#hWho");w.classList.remove("hidden");w.textContent=myRole==="hm"?"Hiring for my team":"Recruiting for other teams"}));
+$("#n2").addEventListener("click",()=>go(2));
+
+/* drop zones */
+function dz(el,input,cb){["dragover","dragenter"].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();el.classList.add("over")}));
+  ["dragleave","drop"].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove("over")));
+  el.addEventListener("drop",e=>{e.preventDefault();cb([...e.dataTransfer.files])});input.addEventListener("change",e=>{cb([...e.target.files]);e.target.value=""});}
+
+/* quick match: runs in the browser when Claude isn't available */
+const TERMS=["jira","confluence","azure devops","trello","servicenow","sharepoint","microsoft 365","power automate","power bi","tableau","excel","powerpoint","sql","python","r","java","javascript","figma","canva","salesforce","sap","dynamics","hubspot","google analytics",
+"documentation","knowledge base","backlog","agile","scrum","kanban","product owner","product management","project management","stakeholder","requirements","user stories","testing","uat","quality","process improvement","automation","ai","machine learning","data analysis","analytics","dashboard","reporting","research","customer","ux","design","marketing","social media","content","communication","coordination","sales","finance","accounting","budget","supply chain","logistics","operations","hr","recruitment","legal","compliance","sustainability",
+"business","technology","it","digitalization","engineering","economics","data science","computer science",
+"english","danish","german","swedish","norwegian","msc","bsc","bachelor","master","student"];
+const LANG=["english","danish","german","swedish","norwegian","french","spanish"];
+const SYN={"ai":["ai","chatgpt","llm","openai","copilot","gpt","machine learning","claude","gemini"],"automation":["automation","automate","automated","power automate","script","workflow"],
+"documentation":["documentation","knowledge base","articles","confluence","wiki","user guides","faq"],"knowledge base":["knowledge base","confluence","wiki","sharepoint","faq"],
+"backlog":["backlog","jira","azure devops","trello","user stories","sprint"],"product owner":["product owner","product owners","sprint review","product team"],
+"project management":["project management","project assistant","project manager","coordinated","pmo"],"coordination":["coordination","coordinated","coordinating"],
+"stakeholder":["stakeholder","stakeholders","clients","cross-functional"],"requirements":["requirements","user stories","acceptance criteria"],"data analysis":["data analysis","analysed","analyzed","sql","python","power bi","excel"]};
+function hasAny(t,term){return (SYN[term]||[term]).find(w=>has(t,w))}
+function has(t,term){const re=new RegExp("(^|[^a-z0-9])"+term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)","i");return re.test(t)}
+const STOP=new Set("a an the and or of to in on for with as at by from into about over our your you we they their them it its is are be been being this that these those will would can could should may might must have has had do does did not no yes than then so such very more most other others also any all each both few some own same just only into out up down per via who whom which what when where why how i me my mine us he she his her".split(" ").concat("role job team work working company candidate candidates looking ideally plus etc including well like help great good strong new day days week weeks year years".split(" ")));
+function stem(w){w=w.toLowerCase().replace(/[^a-z0-9æøå+#]/g,"");if(w.length>5)w=w.replace(/(ings|ing|ions|ion|ed|es|s)$/,"");return w}
+function words(t){return t.toLowerCase().split(/[^a-z0-9æøå+#]+/).filter(w=>w.length>2&&!STOP.has(w)).map(stem).filter(w=>w.length>2)}
+function sentences(t){return t.replace(/\r/g,"").split(/\n|•|·|;|(?<=[.!?])\s+/).map(x=>x.replace(/^[\s\-–*●▪◦0-9.)]+/,"").trim()).filter(x=>x.length>12)}
+function jdReqs(t){
+  const ss=sentences(t),cue=/(require|looking for|you are|you have|you'?ll|qualif|experience|skill|own|support|responsib|knowledge|ability|able to|familiar|degree|studying)/i;
+  const scored=ss.map((x,i)=>({x,i,w:[...new Set(words(x))],c:cue.test(x)})).filter(o=>o.w.length>=3&&o.w.length<=22&&!(o.i===0&&!o.c));
+  scored.sort((a,b)=>(b.c-a.c)||(b.w.length-a.w.length));
+  const out=[];for(const o of scored){if(out.length>=8)break;if(out.some(p=>p.w.filter(w=>o.w.includes(w)).length>=Math.min(p.w.length,o.w.length)*.6))continue;out.push(o);}
+  out.sort((a,b)=>a.i-b.i);return out;
+}
+function short(t,n){if(t.length<=n)return t;const c=t.slice(0,n);return c.slice(0,c.lastIndexOf(" "))+"…"}
+function localAnalyse(cv,jdT,r){
+  const C=cv.toLowerCase(),cvS=sentences(cv),cvW=new Set(words(cv));
+  const reqs=jdReqs(jdT);
+  const rows=reqs.map(o=>{let hit=o.w.filter(w=>cvW.has(w));
+      for(const k in SYN){if(o.x.toLowerCase().includes(k)&&hasAny(C,k)&&!hit.includes(stem(k)))hit.push(stem(k));}
+      const cov=Math.min(1,hit.length/Math.max(2,Math.min(o.w.length,6)));
+      const m=cov>=.6?"strong":cov>=.3?"partial":"missing";
+      let best="",bs=0;for(const s2 of cvS){const sw=new Set(words(s2));const n=o.w.filter(w=>sw.has(w)).length;if(n>bs){bs=n;best=s2}}
+      let ev="not stated";if(m!=="missing"&&best){const L=best.toLowerCase();let pos=-1;for(const w of hit){const p=L.indexOf(w);if(p>=0&&(pos<0||p<pos))pos=p;}
+        let st=Math.max(0,pos-50);if(st>0){const sp=best.indexOf(" ",st);st=sp>0&&sp<pos?sp+1:st}let en=Math.min(best.length,pos+90);if(en<best.length){const sp=best.lastIndexOf(" ",en);en=sp>pos?sp:en}
+        ev=pos<0?short(best,120):(st>0?"…":"")+best.slice(st,en).trim()+(en<best.length?"…":"");}
+      return {requirement:short(o.x,80),match:m,evidence:ev,cov}});
+  const got=rows.filter(x=>x.match==="strong"),part=rows.filter(x=>x.match==="partial"),miss=rows.filter(x=>x.match==="missing");
+  const score=rows.length?Math.round(20+75*(got.length+part.length*.5)/rows.length):50;
+  const first=cv.trim().split(/[\n.,|]/)[0].trim();const name=first.split(/\s+/).slice(0,3).join(" ").slice(0,40)||"Candidate";
+  const edu=(cv.match(/\b(MSc|BSc|Bachelor|Master|PhD|MBA|Cand\.\w+)[^.\n]{0,70}/i)||[])[0]||"not stated";
+  const langs=LANG.filter(l=>has(C,l)).map(l=>l[0].toUpperCase()+l.slice(1)).join(", ")||"not stated";
+  const hours=(cv.match(/[^.\n]{0,30}\b(hours|days per week|days a week)\b[^.\n]{0,30}/i)||[])[0]||"not stated";
+  const loc=(cv.match(/\b(Copenhagen|København|Frederiksberg|Lyngby|Aarhus|Odense|Aalborg|Malmö|Søborg|Albertslund|Hellerup|Valby|Roskilde|Ballerup|Gentofte)\b/i)||[])[0]||"not stated";
+  const years=(cv.match(/\b(\d{1,2})\+?\s*years?\b/i)||[])[0]||"not stated";
+  const head=(()=>{const m=/(student assistant|business analyst|data analyst|analyst|manager|intern|assistant|consultant|engineer|developer|specialist|coordinator|lead|bartender|designer)/i.exec(cv);
+    if(!m){const s2=sentences(cv)[1]||"";return short(s2,70)}
+    let st=m.index;const before=cv.slice(0,st).match(/([A-Z][\w&-]+ )$/);if(before)st-=before[1].length;
+    let h=cv.slice(st,st+90).split(/[.\n(:;]/)[0];const cut=h.search(/, [a-z]/);if(cut>0)h=h.slice(0,cut);
+    return h.replace(/[,\s]+$/,"").trim()})();
+  const tools=TERMS.filter(t=>has(jdT.toLowerCase(),t)&&has(C,t)&&!LANG.includes(t)&&!["student","it","business","technology"].includes(t)).slice(0,5).map(t=>t.length<=4?t.toUpperCase():t[0].toUpperCase()+t.slice(1));
+  const sumA=head?`Most recent role: ${short(head,60)}.`:`Profile of ${name}.`;
+  const sumB=`Covers ${got.length} of ${rows.length} main points in the job post well${part.length?`, ${part.length} partly`:""}${got[0]?`, strongest on "${short(got[0].requirement,50)}"`:""}.`;
+  const sumC=miss.length?`Least evidence for "${short(miss[0].requirement,60)}"`+(miss.length>1?` and ${miss.length-1} more.`:"."):"Every main point has some evidence in the CV.";
+  const g=miss[0]||part[0],s0=got[0];
+  const q=r==="hm"?[
+    s0?{q:`The post asks for: "${short(s0.requirement,70)}". Walk me through a real example from your CV.`,why:"Deep dive on the strongest match"}:{q:"Tell me about a project you owned from start to finish. What was your part?",why:"Ownership"},
+    g?{q:`How would you handle "${short(g.requirement,70)}" in your first month?`,why:"Biggest gap and how fast they ramp up"}:{q:"Which part of this role would stretch you most?",why:"Self-awareness"},
+    {q:"How do you keep track of follow-ups when several people depend on you?",why:"Organisation and reliability"},
+    {q:"Tell me about a time you turned unclear information into something clear for others.",why:"Structure and communication"},
+    {q:"What would you want from me as your manager to do your best work here?",why:"Working style and fit with the team"}]:[
+    {q:"What made you apply, and what do you know about the team and the role?",why:"Motivation"},
+    {q:"How many hours a week can you commit, and how does that fit around studies and exams?",why:"Availability. CV says: "+hours},
+    {q:"When could you start, and are there periods you'll be away?",why:"Start date"},
+    g?{q:`The post asks for "${short(g.requirement,70)}". What experience do you have there?`,why:"Confirms the main gap before passing to the hiring manager"}:{q:"Which requirement is your strongest? Give one example.",why:"Confirms the strongest match"},
+    {q:"Which languages do you work in day to day?",why:"Language. CV says: "+langs}];
+  return {name,headline:head,summary:[sumA,sumB,sumC].join(" "),score,
+    verdict:score>=75?"Strong match on the main points, worth a call":score>=55?"Partial match, check the gaps in a call":"Weak match on the main points",
+    skills:tools,requirements:rows,strengths:got.slice(0,4).map(x=>short(x.requirement,70)),gaps:miss.slice(0,4).map(x=>short(x.requirement,70)),
+    checks:r==="rm"?[{item:"Location",value:loc},{item:"Languages",value:langs},{item:"Availability",value:hours},{item:"Education",value:edu},{item:"Experience",value:years}]:[{item:"Experience",value:years},{item:"Education",value:edu},{item:"Languages",value:langs}],
+    questions:q,quick:true};
+}
+
+/* sources */
+const items={jd:[],cv:[]};
+function jd(){return [$("#jdText").value.trim(),...items.jd.filter(x=>x.state==="ok").map(x=>x.text)].filter(Boolean).join("\n\n");}
+let cvs=items.cv;
+function chipList(el,arr,onrm,empty){if(!arr.length){el.innerHTML=`<li class="hint empty">${esc(empty)}</li>`;return}
+  el.innerHTML=arr.map((x,i)=>`<li class="${x.state==="bad"?"bad":x.state==="busy"?"busy":""}" title="${esc(x.note||x.name)}"><svg class="i"><use href="#i-${x.kind||"file"}"/></svg><span class="nm">${esc(x.name)}${x.state==="busy"?" · reading":x.state==="bad"?" · couldn't read":""}</span><button type="button" data-x="${i}" aria-label="Remove ${esc(x.name)}">${X}</button></li>`).join("");
+  el.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{arr.splice(+b.dataset.x,1);onrm();});}
+const empty={jd:"No job description yet",cv:"No CVs yet"};
+function rer(k){$("#"+k+"Added").classList.toggle("hidden",!items[k].length);chipList($("#"+k+"List"),items[k],()=>rer(k),empty[k]);const n=items[k].filter(x=>x.state==="ok").length;
+  $("#"+k+"Count").textContent=k==="cv"?(n+(n===1?" CV":" CVs")):(n?n+" source"+(n>1?"s":""):"");chk4();}
+function chk3(){chk4();}
+function chk4(){$("#go").disabled=!(jd().length>=80&&(items.cv.some(c=>c.state==="ok")||$("#cvText").value.trim().length>=50));}
+function dz(el,input,cb){["dragover","dragenter"].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();el.classList.add("over")}));
+  ["dragleave","drop"].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove("over")));
+  el.addEventListener("drop",e=>{e.preventDefault();cb([...e.dataTransfer.files])});input.addEventListener("change",e=>{cb([...e.target.files]);e.target.value=""});}
+async function addUrl(k){const inp=$("#"+k+"Url"),msg=$("#"+k+"UrlMsg"),u=inp.value.trim();msg.classList.remove("bad");
+  if(!/^https:\/\/[^\s]+$/.test(u)){msg.textContent="Use a full link starting with https://";msg.classList.add("bad");return}
+  let host="",path="";try{const x=new URL(u);host=x.hostname.replace(/^www\./,"");path=x.pathname.slice(0,30)}catch(e){}
+  const it={name:host+path,kind:"link",state:"busy"};items[k].push(it);rer(k);inp.value="";msg.textContent="Reading the page...";
+  it.text=await fetchText(u);it.state=it.text?"ok":"bad";
+  msg.textContent=it.text?`Read ${it.text.length.toLocaleString()} characters from ${host}`:`${host} blocked reading. Paste the text instead.`;if(!it.text)msg.classList.add("bad");rer(k);}
+["jd","cv"].forEach(k=>{
+  dz($("#"+k+"Dz"),$("#"+k+"Files"),async list=>{for(const f of list){if(items[k].some(c=>c.name===f.name&&c.size===f.size))continue;
+    const it={name:f.name,size:f.size,kind:"file",state:"busy"};items[k].push(it);rer(k);
+    try{it.text=await readFile(f);it.state=it.text.trim().length>50?"ok":"bad";if(it.state==="bad")it.note="No text found, maybe a scanned PDF";}catch(e){it.state="bad";}rer(k);}});
+  $("#"+k+"UrlAdd").addEventListener("click",()=>addUrl(k));
+  $("#"+k+"Url").addEventListener("keydown",e=>{if(e.key==="Enter")addUrl(k)});
+  $("#"+k+"Text").addEventListener("input",chk4);
+});
+function renderCv(){rer("cv")}
+
+function prompt(cvText,jdText,r){
+  const lens=r==="hm"
+   ?"You are helping a HIRING MANAGER who will manage this person directly. Judge them as a future team member and direct report: how well they can do the actual work in the JD from day one, how fast they would ramp up, how they work with others, ownership, and growth. The 5 interview questions should probe real work examples, problem solving, collaboration and motivation for this specific team."
+   :"You are helping a RECRUITER (talent acquisition / HR) doing first-round screening for another team. Judge whether the candidate meets the must-have requirements and should go forward to the hiring manager. Focus on hard requirements, experience level, education, language and location fit, availability and hours, work authorisation if stated in the JD, career motivation and red flags like unexplained gaps. The 5 questions should be first-call screening questions that confirm these points quickly.";
+  return `${lens}
+
+Compare the CV with the job description. Only use facts written in the CV. Never invent. If something is not in the CV, say "not stated".
+
+Return ONLY JSON in this shape:
+{"name":"full name from the CV","headline":"current or latest title and employer, short","summary":"exactly 3 short sentences about the candidate against this role","score":0-100 overall fit for this role,"verdict":"one short line recommendation","skills":["up to 5 relevant skills found in the CV"],"requirements":[{"requirement":"a key requirement from the JD","match":"strong"|"partial"|"missing","evidence":"short evidence from the CV or 'not stated'"}],"strengths":["2 to 4"],"gaps":["1 to 4"],"checks":[{"item":"short label","value":"what the CV says or 'not stated'"}],"questions":[{"q":"interview question","why":"what it checks"}]}
+Use 5 to 8 requirements, the most important ones from the JD. Give exactly 5 questions. ${r==="rm"?"For checks, include: location, languages, availability or hours, education level, years of relevant experience, notice period or start date.":"For checks, include: years of relevant experience, most relevant past project, tools they already use, start date if stated."}
+
+JOB DESCRIPTION:
+"""${jdText.slice(0,9000)}"""
+
+CV:
+"""${cvText.slice(0,14000)}"""`;
+}
+
+
+
+async function analyse(item){
+  if(!sample){Object.assign(item,localAnalyse(item.text,jd(),role()),{state:"done"});render();return;}
+  try{const r=await sample.json(prompt(item.text,jd(),role()),{modelTier:"default"});
+    if(!r||typeof r!=="object")throw new Error("empty");Object.assign(item,r,{state:"done"});}
+  catch(e){console.warn("claude analyse",e);Object.assign(item,localAnalyse(item.text,jd(),role()),{state:"done"});$("#noAi").classList.remove("hidden");}
+  render();
+}
+async function runAll(list){let i=0;await Promise.all(Array.from({length:3},async()=>{while(i<list.length){await analyse(list[i++]);}}));}
+$("#go").addEventListener("click",async()=>{const pt=$("#cvText").value.trim();if(pt.length>=50){items.cv.push({name:pt.split("\n")[0].trim().slice(0,40)||"Pasted CV",kind:"paste",state:"ok",text:pt});$("#cvText").value="";rer("cv");}
+  cands=cvs.filter(c=>c.state==="ok").map(c=>({id:Math.random().toString(36).slice(2),file:c.name,text:c.text,state:"pending"}));
+  $("#wiz").classList.add("hidden");$("#results").classList.remove("hidden");render();await runAll(cands);
+});
+$("#editSetup").addEventListener("click",()=>{$("#results").classList.add("hidden");$("#wiz").classList.remove("hidden");go(2);});
+
+
+function cls(s){return s>=75?"s-good":s>=55?"s-mid":"s-bad"}
+let view="list";const openSet=new Set(),moreSet=new Set();
+["input","change"].forEach(ev=>{$("#q").addEventListener(ev,render);$("#sort").addEventListener(ev,render);$("#filt").addEventListener(ev,render);});
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{view=b.dataset.view;document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",x===b));render();}));
+const bad=v=>/not stated|missing|unclear|not found/i.test(String(v||""));
+const secOpen=new Set();let curId="";
+function sec(title,body,warn,count){const k=curId+"|"+title;return `<details class="sec" data-k="${esc(k)}" ${secOpen.has(k)?"open":""}><summary>${warn?'<span class="rd" title="Needs attention"></span>':'<span class="gd"></span>'}${esc(title)}${count!=null?`<span class="sc">${count}</span>`:""}</summary><div class="sb">${body}</div></details>`}
+function more(c){curId=c.id;
+  const req=c.requirements||[];const nMiss=req.filter(r=>r.match==="missing").length,nPart=req.filter(r=>r.match==="partial").length;
+  const reqT=`<table><thead><tr><th>Requirement</th><th>Match</th><th>Evidence in CV</th></tr></thead><tbody>${req.map(r=>`<tr class="r-${esc(r.match)}"><td>${esc(r.requirement)}</td><td><span class="m ${esc(r.match)}">${esc(r.match)}</span></td><td>${esc(r.evidence)}</td></tr>`).join("")}</tbody></table>`;
+  const checks=c.checks||[];const nBadC=checks.filter(x=>bad(x.value)).length;
+  const chT=`<table><tbody>${checks.map(x=>`<tr><td>${esc(x.item)}</td><td class="${bad(x.value)?"cv-bad":"cv-ok"}">${esc(x.value)}</td></tr>`).join("")}</tbody></table>`;
+  const st=c.strengths||[],gp=c.gaps||[];
+  return `<div class="more">
+    ${sec("Against the job description",reqT,nMiss>0,`${req.length-nMiss-nPart} strong · ${nPart} partial · ${nMiss} missing`)}
+    ${sec("Strengths",`<ul class="ok">${st.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,false,st.length)}
+    ${sec("Gaps to probe",`<ul class="no">${gp.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,gp.length>0,gp.length)}
+    ${sec(role()==="hm"?"Team fit checks":"Screening checks",chT,nBadC>0,nBadC?`${nBadC} not stated`:"all stated")}
+    <p class="note">${c.quick?"Quick match: based on the CV text and the main points of the job post. ":"AI-generated from the CV text and the job description. "}Check key facts against the CV before deciding.</p></div>`;
+}
+function render(){
+  const q=$("#q").value.toLowerCase(),f=$("#filt").value;
+  let list=cands.filter(c=>{
+    if(f==="short"&&!shortlist.has(c.id))return false;
+    if(f==="good"&&!(c.score>=75))return false;
+    if(q){const hay=[c.name,c.headline,c.summary,(c.skills||[]).join(" "),c.file].join(" ").toLowerCase();if(!hay.includes(q))return false;}
+    return true;});
+  list.sort($("#sort").value==="score"?(a,b)=>(b.score??-1)-(a.score??-1):(a,b)=>(a.name||a.file).localeCompare(b.name||b.file));
+  const done=cands.filter(c=>c.state==="done").length;
+  $("#expAll").textContent=cands.length&&cands.every(c=>openSet.has(c.id))?"Collapse all":"Expand all";
+  $("#count").textContent=`${done} of ${cands.length} screened · ${shortlist.size} shortlisted`;
+  const g=$("#grid");g.className=view==="grid"?"grid":"list";
+  g.innerHTML=list.map(c=>{
+    if(c.state==="pending")return `<div class="cand pending"><div class="top"><div><h4>${esc(c.file)}</h4><div class="title">Screening...</div></div></div></div>`;
+    if(c.state==="error")return `<div class="cand"><div class="top"><div><h4>${esc(c.file)}</h4><p class="err">${esc(c.error)}</p></div><button class="btn ghost sm" data-retry="${c.id}">Retry</button></div></div>`;
+    const s=Math.max(0,Math.min(100,Math.round(+c.score||0))),op=openSet.has(c.id),mo=moreSet.has(c.id);
+    const warn=(c.requirements||[]).some(r=>r.match==="missing")||(c.gaps||[]).length>0;
+    return `<div class="cand ${op?"open":""}" data-id="${c.id}">
+      <div class="top" tabindex="0" role="button" aria-expanded="${op}" data-tog="${c.id}">
+        <svg class="i chev"><use href="#i-right"/></svg>
+        <div class="who2"><h4>${esc(c.name||c.file)}</h4><div class="title">${esc(c.headline)}</div></div>
+        <div class="row" style="gap:8px;flex-wrap:nowrap;margin-left:auto">${warn?'<span class="rd" title="Has gaps"></span>':""}<span class="score ${cls(s)}">${s}</span><button class="star ${shortlist.has(c.id)?"on":""}" data-star="${c.id}" aria-label="Shortlist">★</button></div></div>
+      ${op?`<div class="body">
+        <h5>Summary</h5><p>${esc(c.summary)}</p>
+        <h5>5 questions to ask ${role()==="hm"?"as their future manager":"in the screening call"}</h5>
+        <ol class="q">${(c.questions||[]).slice(0,5).map(x=>`<li>${esc(x.q)}<small>${esc(x.why)}</small></li>`).join("")}</ol>
+        <div class="row"><button class="btn sm" data-more="${c.id}" type="button">${mo?"Hide details":"More details"}</button><button class="btn ghost sm" data-copy="${c.id}" type="button">Copy questions</button><span class="status" data-cs="${c.id}"></span></div>
+        ${mo?more(c):""}</div>`:""}
+    </div>`;}).join("")||`<p class="hint">No candidates match.</p>`;
+  g.querySelectorAll("[data-tog]").forEach(el=>{const t=()=>{const id=el.dataset.tog;openSet.has(id)?openSet.delete(id):openSet.add(id);render();};
+    el.addEventListener("click",e=>{if(e.target.closest("[data-star]"))return;t()});el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}});});
+  g.querySelectorAll("[data-star]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const id=b.dataset.star;shortlist.has(id)?shortlist.delete(id):shortlist.add(id);render();}));
+  g.querySelectorAll("details.sec").forEach(d=>d.addEventListener("toggle",()=>{d.open?secOpen.add(d.dataset.k):secOpen.delete(d.dataset.k)}));
+  g.querySelectorAll("[data-more]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.more;moreSet.has(id)?moreSet.delete(id):moreSet.add(id);render();}));
+  g.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{const c=cands.find(x=>x.id===b.dataset.copy);const el=g.querySelector(`[data-cs="${b.dataset.copy}"]`);
+    try{await navigator.clipboard.writeText((c.questions||[]).slice(0,5).map((x,i)=>`${i+1}. ${x.q}`).join("\n"));el.textContent="Copied";}catch(e){el.textContent="Copy blocked here";}}));
+  g.querySelectorAll("[data-retry]").forEach(b=>b.addEventListener("click",()=>{const c=cands.find(x=>x.id===b.dataset.retry);if(c&&c.text){c.state="pending";render();analyse(c);}}));
+}
+$("#expAll").addEventListener("click",()=>{const all=cands.every(c=>openSet.has(c.id));cands.forEach(c=>all?openSet.delete(c.id):openSet.add(c.id));render();});
+$("#copyShort").addEventListener("click",async()=>{const l=cands.filter(c=>shortlist.has(c.id));const t=l.map(c=>`${c.name} (${Math.round(c.score)}/100): ${c.verdict}`).join("\n")||"No one shortlisted yet";try{await navigator.clipboard.writeText(t);$("#copyShort").textContent="Copied";setTimeout(()=>$("#copyShort").textContent="Copy shortlist",1500);}catch(e){}});
+
+
+
+/* sample CVs: fictional people */
+const DEMO_JD=`Student Assistant, Product Operations (xPM product team). Join our Product team and help strengthen the operational backbone behind our products. Report to the Product Director. Own smaller projects and cross-functional initiatives from idea to done. Product documentation: gather input from experts, developers and consultants and keep content tested, reviewed and up to date. Explore how AI and automation can improve documentation, knowledge sharing and ways of working. Support backlog grooming, follow-ups and coordination with Product Owners. Organise and maintain the knowledge base. Studying business, technology, IT, digitalization or project management. Detail-oriented, takes ownership, comfortable reaching out to people, turns unclear information into something clear. Bit nerdy about technology, AI or how systems fit together. About two days per week. Copenhagen area, on-site.`;
+const DEMO=[
+ ["Sample CV, Maria Jensen",`Maria Jensen. Copenhagen. MSc Digital Innovation & Management, IT University of Copenhagen (2025-2027). Student Assistant, IT Service Desk, Region Hovedstaden (2024-present): wrote and updated 40+ knowledge base articles in ServiceNow, cut repeat tickets by organising FAQs, coordinated with 3 developer teams. Project assistant, student organisation: ran a Trello backlog for 12 volunteers. Tools: Jira, Confluence, ServiceNow, Excel, Power Automate (built 2 flows for ticket routing), ChatGPT. Languages: Danish native, English fluent. Available 15-20 hours a week from January.`],
+ ["Sample CV, Lukas Weber",`Lukas Weber. Frederiksberg. BSc Business Administration and Service Management, CBS (3rd year). Marketing intern, a fashion start-up (2025, 4 months): social media posts, competitor research. Bartender, 2 years. Skills: Canva, Instagram, Excel basics. Interested in product management. Languages: German native, English fluent, Danish basic. Can work 2 days per week.`],
+ ["Sample CV, Priya Raman",`Priya Raman. Lyngby. MSc Business Analytics, DTU (2025-2027). Before studies: 3 years as Business Analyst at an IT consultancy in Bangalore, gathered requirements from clients, wrote user stories and acceptance criteria in Jira, ran sprint reviews with product owners, maintained Confluence documentation for a Microsoft Dynamics rollout. Built a small Python script that summarised release notes with an LLM API. Tools: Jira, Confluence, Azure DevOps, SQL, Python, Power BI. Languages: English fluent, Tamil native. Looking for 15-20 hours a week.`]
+];
+$("#demo").addEventListener("click",()=>{
+  if(jd().length<80){items.jd.push({name:"Sample job post",kind:"paste",state:"ok",text:DEMO_JD});rer("jd");}
+  DEMO.forEach(([n,t])=>{if(!items.cv.some(c=>c.name===n))items.cv.push({name:n,kind:"paste",state:"ok",text:t})});rer("cv");
+});
+
+(async()=>{
+  sample=null;
+  if(!sample)$("#noAi").classList.remove("hidden");chk4();})();
+})();
+</script>
+</body>
+</html>

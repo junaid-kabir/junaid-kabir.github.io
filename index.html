@@ -49,6 +49,10 @@ p{margin:0 0 14px;max-width:62ch}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .tags li{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
 .proj a.more{font-size:14px;display:inline-block;margin-top:8px}
+.feat{border:1.5px solid var(--accent)}
+.btn-live{display:inline-block;margin-top:12px;background:var(--accent);color:#fff!important;text-decoration:none;font-weight:600;font-size:15px;padding:10px 18px;border-radius:10px}
+.btn-live:hover{opacity:.92}
+.hint2{display:block;font-size:13px;color:var(--muted);margin-top:8px}
 .contact{display:flex;flex-wrap:wrap;gap:12px}
 .contact a{border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none;color:var(--ink);background:var(--card)}
 .contact a:hover{border-color:var(--accent)}
@@ -60,7 +64,7 @@ footer{color:var(--muted);font-size:14px;padding:30px 0 60px;border-top:1px soli
 <div class="wrap">
 <nav aria-label="Main">
   <a class="mark" href="#top">junaid kabir</a>
-  <ul><li><a href="#about">About</a></li><li><a href="#work">Work</a></li><li><a href="#contact">Contact</a></li></ul>
+  <ul><li><a href="#featured">Live tool</a></li><li><a href="#about">About</a></li><li><a href="#work">Work</a></li><li><a href="#contact">Contact</a></li></ul>
 </nav>
 
 <header id="top">
@@ -68,6 +72,18 @@ footer{color:var(--muted);font-size:14px;padding:30px 0 60px;border-top:1px soli
   <p class="lede">I turn data into decisions people can act on.</p>
   <p class="meta">Business and data · Copenhagen</p>
 </header>
+
+<section id="featured">
+  <h2 class="label">Try it live</h2>
+  <article class="proj feat">
+    <h3>Candidate Screening Board</h3>
+    <p class="ctx">Built Dec 2026 · for hiring managers and recruiters</p>
+    <p>Upload a job post and a stack of CVs, and get each candidate in a list with a fit score, a 3-sentence summary and 5 questions to ask. It switches between a hiring manager view (future team member) and a recruiter view (first-round screening), and shows where each CV meets or misses the job post. Everything runs in your browser, nothing is uploaded or saved.</p>
+    <ul class="tags"><li>Product design</li><li>Recruiting</li><li>UX</li><li>Automation</li></ul>
+    <a class="btn-live" href="screening/" target="_blank" rel="noopener">Open the board →</a>
+    <span class="hint2">Tip: press "Use sample data to see how it looks" to try it in 30 seconds.</span>
+  </article>
+</section>
 
 <section id="about">
   <h2 class="label">About</h2>
