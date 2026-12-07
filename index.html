@@ -40,6 +40,15 @@ p{margin:0 0 14px;max-width:62ch}
 .what b{font-weight:600}
 .what span{display:block;color:var(--muted);font-size:15px}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted)}
+.group{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+.group:first-of-type{margin-top:0}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 10px}
+.proj h3{font-family:var(--body);font-size:16px;font-weight:600;margin:0 0 2px}
+.proj .ctx{font-size:13px;color:var(--muted);margin:0 0 8px;font-family:var(--mono)}
+.proj p{font-size:15px;margin:0 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.tags li{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.proj a.more{font-size:14px;display:inline-block;margin-top:8px}
 .contact{display:flex;flex-wrap:wrap;gap:12px}
 .contact a{border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none;color:var(--ink);background:var(--card)}
 .contact a:hover{border-color:var(--accent)}
@@ -78,7 +87,25 @@ footer{color:var(--muted);font-size:14px;padding:30px 0 60px;border-top:1px soli
 
 <section id="work">
   <h2 class="label">Work</h2>
-  <div class="empty">Projects land here as they ship.</div>
+<h3 class="group">Banglalink, 2019 to 2024</h3>
+<article class="proj"><h3>Corporate Care Portal overhaul</h3><p class="ctx">B2B customer platform · Customer Experience</p><p>Business stakeholder for Banglalink's B2B customer platform, writing features and fixes into JIRA for designers and developers. Ran an 18-initiative improvement program with 262 platform enhancements and 72+ defects resolved, delivering 120% against agreed targets.</p><ul class="tags"><li>JIRA</li><li>Agile/SCRUM</li><li>UAT</li><li>Requirements</li></ul></article>
+<article class="proj"><h3>Voice of Customer and CSAT program</h3><p class="ctx">Customer insight · close to 40 million B2B and B2C customers</p><p>Analysed complaints and feedback from call centers, care centers, website and app, simplified 23+ customer journeys and lifted CSAT from 62% to 71%. Pulled a scattered Voice of Customer file into one SharePoint source of truth with status, timelines and remarks.</p><ul class="tags"><li>Customer journeys</li><li>SharePoint</li><li>Excel</li><li>Stakeholders</li></ul></article>
+<article class="proj"><h3>Website and product content</h3><p class="ctx">Documentation · UX</p><p>Vetted the user guides, FAQs, process content and product cards on the Banglalink website, with sign-off on how they looked and read from a UX point of view.</p><ul class="tags"><li>Documentation</li><li>UX</li><li>Content</li></ul><a class="more" href="https://www.banglalink.net" target="_blank" rel="noopener">Banglalink website →</a></article>
+<article class="proj"><h3>RYZE AI chatbot</h3><p class="ctx">AI · pre-launch</p><p>Trained the RYZE AI chatbot with customer queries and answers ahead of its launch.</p><ul class="tags"><li>AI</li><li>Conversational design</li></ul></article>
+<article class="proj"><h3>Biometric Reseller App error codes</h3><p class="ctx">Retail platform · data quality</p><p>Standardized inconsistent error codes on the app Banglalink retailers used to register new customers' SIMs, improving data consistency across the platform.</p><ul class="tags"><li>Data quality</li><li>Product</li></ul></article>
+<article class="proj"><h3>MyBL App and Banglalink website</h3><p class="ctx">Digital projects · Strategic Analyst</p><p>Bridged business and technology teams to deliver digital projects, including the MyBL self-care app and the Banglalink website.</p><ul class="tags"><li>Digital transformation</li><li>Cross-functional</li></ul></article>
+<article class="proj"><h3>Employer branding roadshows</h3><p class="ctx">University outreach</p><p>Presented on stage at universities over several years, planned the visits and talked with students one on one about careers at Banglalink.</p><ul class="tags"><li>Presenting</li><li>Employer branding</li></ul></article>
+<article class="proj"><h3>SDG Hackathon</h3><p class="ctx">VEON Group sustainability project</p><p>Led a hackathon where coders competed to solve challenges tied to the UN Sustainable Development Goals, including climate.</p><ul class="tags"><li>Leadership</li><li>Sustainability</li><li>Events</li></ul></article>
+<article class="proj"><h3>Awards</h3><p class="ctx">Recognition at Banglalink</p><p>CCO Award 2022, Spot Awards 2022 and 2023, and Top Performer Award, Q4 2023.</p><ul class="tags"><li>Recognition</li></ul><a class="more" href="https://www.linkedin.com/feed/update/urn:li:activity:7091796196565946368/" target="_blank" rel="noopener">Top Performer post →</a></article>
+<h3 class="group">Copenhagen, 2026</h3>
+<article class="proj"><h3>FindSpot launch at CBS</h3><p class="ctx">Community Growth Lead · student app</p><p>Reached out to 20+ student organisations, kept a feature idea log (problem, user story, flow, value and effort, priority) and ran the launch stall game, "Find your Spot, Shoot your Shot!", on 25 Nov 2026.</p><ul class="tags"><li>Community</li><li>Product ideas</li><li>Events</li></ul><a class="more" href="https://www.linkedin.com/company/findspot-io" target="_blank" rel="noopener">FindSpot on LinkedIn →</a></article>
+<article class="proj"><h3>CBS IT Union partnerships</h3><p class="ctx">Partnerships Lead</p><p>Lead outreach to companies for paid partnerships with the IT Union, and cleaned and restructured the partnership CRM for 20+ companies.</p><ul class="tags"><li>Outreach</li><li>CRM</li><li>Data cleaning</li></ul><a class="more" href="https://cbsitunion.com/" target="_blank" rel="noopener">CBS IT Union →</a></article>
+<article class="proj"><h3>Job application pipeline</h3><p class="ctx">Personal system · automation</p><p>A Google Sheets tracker with linked job posts, search tags for finding hiring managers, outreach counters and a contacts log, plus a repeatable workflow that tailors a CV and cover letter to each posting.</p><ul class="tags"><li>Google Sheets</li><li>Automation</li><li>AI tools</li></ul></article>
+<article class="proj"><h3>Canvas sync automation</h3><p class="ctx">Personal system · AI workflow</p><p>An AI-driven workflow that mirrors my CBS Canvas courses (files, modules, pages, announcements, lecture captions) into organised course folders and flags what is new.</p><ul class="tags"><li>AI workflow</li><li>Automation</li><li>Organisation</li></ul></article>
+<article class="proj"><h3>Innovation Case Challenge 2026</h3><p class="ctx">Copenhagen Capacity and Sustainary</p><p>Team case for Pop-up Padel: one integrated plan for a multi-country webshop, an ERP/CRM and waivers built into the purchase flow, with a flow diagram and an implementation Gantt chart.</p><ul class="tags"><li>Case competition</li><li>E-commerce</li><li>Systems design</li></ul></article>
+<h3 class="group">Earlier</h3>
+<article class="proj"><h3>Just For Baby launch</h3><p class="ctx">Marico Bangladesh · Marketing Intern, 2019</p><p>Did competitor research and supported the launch of a new baby care product line, from research through the launch event and campaign expansion.</p><ul class="tags"><li>Brand</li><li>Launch</li><li>Research</li></ul><a class="more" href="https://www.facebook.com/parachutejustforbaby/" target="_blank" rel="noopener">Just For Baby →</a></article>
+<article class="proj"><h3>Field research for Oxfam</h3><p class="ctx">Inspira Advisory & Consulting, 2015</p><p>My first role, during my Bachelor's: on-field data collection in Dhaka for a market study Inspira ran for Oxfam on eco-friendly bricks.</p><ul class="tags"><li>Field research</li><li>Data collection</li></ul></article>
 </section>
 
 <section id="contact">
